@@ -79,8 +79,9 @@ class BitbucketProvider(GitProvider):
 
     def get_repo_settings(self):
         try:
+            dest_commit = self.pr.data["destination"]["commit"]["hash"]
             url = (f"https://api.bitbucket.org/2.0/repositories/{self.workspace_slug}/{self.repo_slug}/src/"
-                   f"{self.pr.destination_branch}/.pr_agent.toml")
+                   f"{dest_commit}/.pr_agent.toml")
             response = requests.request("GET", url, headers=self.headers)
             if response.status_code == 404:  # not found
                 return ""

@@ -82,12 +82,16 @@ class BitbucketProvider(GitProvider):
             dest_commit = self.pr.data["destination"]["commit"]["hash"]
             url = (f"https://api.bitbucket.org/2.0/repositories/{self.workspace_slug}/{self.repo_slug}/src/"
                    f"{dest_commit}/.pr_agent.toml")
+            get_logger().info(f"Fetching repo settings from: {url}")
             response = requests.request("GET", url, headers=self.headers)
+            get_logger().info(f"Repo settings response: {response.status_code}")
             if response.status_code == 404:  # not found
                 return ""
             contents = response.text.encode('utf-8')
+            get_logger().info(f"Loaded .pr_agent.toml ({len(contents)} bytes)")
             return contents
-        except Exception:
+        except Exception as e:
+            get_logger().error(f"Failed to fetch repo settings: {e}")
             return ""
 
     def get_git_repo_url(self, pr_url: str=None) -> str: #bitbucket does not support issue url, so ignore param
